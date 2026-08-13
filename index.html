@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Current Affairs Quiz</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #eef2ff, #f8fafc);
+    min-height: 100vh;
+    color: #111827;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+    padding: 20px;
+}
+
+.header {
+    text-align: center;
+    padding: 25px 10px;
+}
+
+.header h1 {
+    font-size: 30px;
+    color: #2563eb;
+}
+
+.header p {
+    margin-top: 8px;
+    color: #64748b;
+}
+
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.start-screen {
+    text-align: center;
+}
+
+.start-screen h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.start-screen p {
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.btn {
+    border: none;
+    background: #2563eb;
+    color: white;
+    padding: 14px 25px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn:hover {
+    transform: scale(1.03);
+    background: #1d4ed8;
+}
+
+.quiz-screen {
+    display: none;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.question-number {
+    font-weight: bold;
+    color: #2563eb;
+}
+
+.timer {
+    background: #fee2e2;
+    color: #dc2626;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.progress-container {
+    width: 100%;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #2563eb;
+    transition: 0.3s;
+}
+
+.question {
+    font-size: 21px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.option {
+    border: 2px solid #e5e7eb;
+    background: #fff;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+.option:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.option.selected {
+    border-color: #2563eb;
+    background: #dbeafe;
+}
+
+.option.correct {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.option.wrong {
+    border-color: #dc2626;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.explanation {
+    display: none;
+    margin-top: 18px;
+    padding: 14px;
+    background: #f1f5f9;
+    border-radius: 12px;
+    line-height: 1.5;
+}
+
+.buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+    gap: 10px;
+}
+
+.prev-btn {
+    background: #64748b;
+}
+
+.prev-btn:hover {
+    background: #475569;
+}
+
+.result-screen {
+    display: none;
+    text-align: center;
+}
+
+.score-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: #dbeafe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px auto;
+}
+
+.score-circle span {
+    font-size: 32px;
+    font-weight: bold;
+    color: #2563eb;
+}
+
+.result-screen h2 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.result-text {
+    color: #64748b;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.review {
+    margin-top: 25px;
+    text-align: left;
+}
+
+.review-item {
+    padding: 15px;
+    border-radius: 12px;
+    background: #f8fafc;
+    margin-bottom: 12px;
+}
+
+.review-item strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.correct-text {
+    color: #16a34a;
+}
+
+.wrong-text {
+    color: #dc2626;
+}
+
+.footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 20px;
+}
+
+@media (max-width: 500px) {
+    .container {
+        padding: 12px;
+    }
+
+    .header h1 {
+        font-size: 25px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .question {
+        font-size: 19px;
+    }
+
+    .option {
+        font-size: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📰 Current Affairs Quiz</h1>
+        <p>Test your knowledge of current affairs</p>
+    </div>
+
+    <!-- START SCREEN -->
+    <div class="card start-screen" id="startScreen">
+        <h2>Daily Current Affairs Quiz</h2>
+
+        <p>
+            Welcome to the Current Affairs Quiz!<br>
+            Test your knowledge with multiple-choice questions.
+            Select the correct answer and check your score.
+        </p>
+
+        <button class="btn" onclick="startQuiz()">
+            Start Quiz 🚀
+        </button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div class="card quiz-screen" id="quizScreen">
+
+        <div class="top-bar">
+            <div class="question-number" id="questionNumber">
+                Question 1/10
+            </div>
+
+            <div class="timer" id="timer">
+                ⏱ 30
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="question" id="question">
+            Question will appear here
+        </div>
+
+        <div class="options" id="options"></div>
+
+        <div class="explanation" id="explanation"></div>
+
+        <div class="buttons">
+            <button
+                class="btn prev-btn"
+                id="prevBtn"
+                onclick="previousQuestion()">
+                ← Previous
+            </button>
+
+            <button
+                class="btn"
+                id="nextBtn"
+                onclick="nextQuestion()">
+                Next →
+            </button>
+        </div>
+
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="card result-screen" id="resultScreen">
+
+        <h2>🎉 Quiz Completed!</h2>
+
+        <div class="score-circle">
+            <span id="scorePercentage">0%</span>
+        </div>
+
+        <p class="result-text" id="resultText">
+            Your result will appear here.
+        </p>
+
+        <button class="btn" onclick="restartQuiz()">
+            🔄 Retry Quiz
+        </button>
+
+        <div class="review" id="review"></div>
+
+    </div>
+
+    <div class="footer">
+        © 2026 Current Affairs Quiz
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   CURRENT AFFAIRS QUESTIONS
+   ========================================= */
+
+const quizData = [
+
+    {
+        question: "Who is the Prime Minister of India?",
+        options: [
+            "Narendra Modi",
+            "Amit Shah",
+            "Rajnath Singh",
+            "Rahul Gandhi"
+        ],
+        answer: 0,
+        explanation: "Narendra Modi is the Prime Minister of India."
+    },
+
+    {
+        question: "What is the capital of India?",
+        options: [
+            "Mumbai",
+            "New Delhi",
+            "Kolkata",
+            "Chennai"
+        ],
+        answer: 1,
+        explanation: "New Delhi is the capital of India."
+    },
+
+    {
+        question: "Which organization conducts the Olympic Games?",
+        options: [
+            "FIFA",
+            "ICC",
+            "IOC",
+            "BCCI"
+        ],
+        answer: 2,
+        explanation: "The International Olympic Committee (IOC) is responsible for the Olympic Games."
+    },
+
+    {
+        question: "Which planet is known as the Red Planet?",
+        options: [
+            "Venus",
+            "Mars",
+            "Jupiter",
+            "Mercury"
+        ],
+        answer: 1,
+        explanation: "Mars is commonly known as the Red Planet."
+    },
+
+    {
+        question: "What does GDP stand for?",
+        options: [
+            "Gross Domestic Product",
+            "General Domestic Price",
+            "Gross Development Plan",
+            "Global Domestic Product"
+        ],
+        answer: 0,
+        explanation: "GDP stands for Gross Domestic Product."
+    },
+
+    {
+        question: "Which country is known as the Land of the Rising Sun?",
+        options: [
+            "China",
+            "Japan",
+            "South Korea",
+            "Thailand"
+        ],
+        answer: 1,
+        explanation: "Japan is traditionally known as the Land of the Rising Sun."
+    },
+
+    {
+        question: "Which sport uses the term 'LBW'?",
+        options: [
+            "Football",
+            "Hockey",
+            "Cricket",
+            "Tennis"
+        ],
+        answer: 2,
+        explanation: "LBW means Leg Before Wicket and is a cricket dismissal."
+    },
+
+    {
+        question: "Which is the largest ocean on Earth?",
+        options: [
+            "Atlantic Ocean",
+            "Indian Ocean",
+            "Pacific Ocean",
+            "Arctic Ocean"
+        ],
+        answer: 2,
+        explanation: "The Pacific Ocean is the largest ocean on Earth."
+    },
+
+    {
+        question: "Which Indian institution is responsible for monetary policy?",
+        options: [
+            "SEBI",
+            "RBI",
+            "NITI Aayog",
+            "SBI"
+        ],
+        answer: 1,
+        explanation: "The Reserve Bank of India (RBI) is India's central bank and has responsibility for monetary policy."
+    },
+
+    {
+        question: "Which technology is commonly abbreviated as AI?",
+        options: [
+            "Automated Internet",
+            "Artificial Intelligence",
+            "Advanced Information",
+            "Automatic Integration"
+        ],
+        answer: 1,
+        explanation: "AI stands for Artificial Intelligence."
+    }
+
+];
+
+
+/* =========================================
+   VARIABLES
+   ========================================= */
+
+let currentQuestion = 0;
+let score = 0;
+let selectedAnswers = [];
+let timeLeft = 30;
+let timer;
+
+
+/* =========================================
+   START QUIZ
+   ========================================= */
+
+function startQuiz() {
+
+    currentQuestion = 0;
+    score = 0;
+    selectedAnswers = [];
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "none";
+    document.getElementById("quizScreen").style.display = "block";
+
+    showQuestion();
+}
+
+
+/* =========================================
+   SHOW QUESTION
+   ========================================= */
+
+function showQuestion() {
+
+    clearInterval(timer);
+
+    timeLeft = 30;
+    updateTimer();
+
+    timer = setInterval(() => {
+
+        timeLeft--;
+
+        updateTimer();
+
+        if (timeLeft <= 0) {
+
+            clearInterval(timer);
+
+            if (selectedAnswers[currentQuestion] === undefined) {
+                selectedAnswers[currentQuestion] = -1;
+            }
+
+            showAnswer();
+
+        }
+
+    }, 1000);
+
+
+    const q = quizData[currentQuestion];
+
+    document.getElementById("questionNumber").textContent =
+        `Question ${currentQuestion + 1}/${quizData.length}`;
+
+    document.getElementById("question").textContent =
+        q.question;
+
+    document.getElementById("progress").style.width =
+        ((currentQuestion + 1) / quizData.length) * 100 + "%";
+
+
+    const optionsContainer =
+        document.getElementById("options");
+
+    optionsContainer.innerHTML = "";
+
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.textContent =
+            String.fromCharCode(65 + index) + ". " + option;
+
+        button.onclick = () => selectAnswer(index);
+
+        optionsContainer.appendChild(button);
+
+    });
+
+
+    document.getElementById("explanation").style.display = "none";
+
+    document.getElementById("prevBtn").style.visibility =
+        currentQuestion === 0 ? "hidden" : "visible";
+
+    document.getElementById("nextBtn").textContent =
+        currentQuestion === quizData.length - 1
+        ? "Finish ✓"
+        : "Next →";
+
+
+    if (selectedAnswers[currentQuestion] !== undefined) {
+
+        const selected =
+            selectedAnswers[currentQuestion];
+
+        document
+            .querySelectorAll(".option")
+            .forEach((button, index) => {
+
+                if (index === selected) {
+                    button.classList.add("selected");
+                }
+
+            });
+
+        showAnswer();
+    }
+}
+
+
+/* =========================================
+   SELECT ANSWER
+   ========================================= */
+
+function selectAnswer(index) {
+
+    if (selectedAnswers[currentQuestion] !== undefined) {
+        return;
+    }
+
+    selectedAnswers[currentQuestion] = index;
+
+    if (index === quizData[currentQuestion].answer) {
+        score++;
+    }
+
+    showAnswer();
+}
+
+
+/* =========================================
+   SHOW ANSWER
+   ========================================= */
+
+function showAnswer() {
+
+    clearInterval(timer);
+
+    const q = quizData[currentQuestion];
+
+    const buttons =
+        document.querySelectorAll(".option");
+
+    buttons.forEach((button, index) => {
+
+        button.disabled = true;
+
+        if (index === q.answer) {
+            button.classList.add("correct");
+        }
+
+        if (
+            selectedAnswers[currentQuestion] === index &&
+            index !== q.answer
+        ) {
+            button.classList.add("wrong");
+        }
+
+    });
+
+
+    const explanation =
+        document.getElementById("explanation");
+
+    explanation.innerHTML =
+        "<strong>Explanation:</strong> " + q.explanation;
+
+    explanation.style.display = "block";
+}
+
+
+/* =========================================
+   NEXT QUESTION
+   ========================================= */
+
+function nextQuestion() {
+
+    if (selectedAnswers[currentQuestion] === undefined) {
+
+        alert("Please select an answer first.");
+
+        return;
+    }
+
+
+    if (currentQuestion < quizData.length - 1) {
+
+        currentQuestion++;
+
+        showQuestion();
+
+    } else {
+
+        showResult();
+
+    }
+}
+
+
+/* =========================================
+   PREVIOUS QUESTION
+   ========================================= */
+
+function previousQuestion() {
+
+    if (currentQuestion > 0) {
+
+        currentQuestion--;
+
+        showQuestion();
+
+    }
+}
+
+
+/* =========================================
+   TIMER
+   ========================================= */
+
+function updateTimer() {
+
+    document.getElementById("timer").textContent =
+        "⏱ " + timeLeft;
+}
+
+
+/* =========================================
+   RESULT
+   ========================================= */
+
+function showResult() {
+
+    clearInterval(timer);
+
+    document.getElementById("quizScreen").style.display =
+        "none";
+
+    document.getElementById("resultScreen").style.display =
+        "block";
+
+
+    const percentage =
+        Math.round((score / quizData.length) * 100);
+
+    document.getElementById("scorePercentage").textContent =
+        percentage + "%";
+
+
+    let message;
+
+    if (percentage >= 80) {
+        message = "Excellent! 🔥 Your current affairs knowledge is very strong.";
+    }
+
+    else if (percentage >= 60) {
+        message = "Great job! 👍 Keep practicing to improve further.";
+    }
+
+    else if (percentage >= 40) {
+        message = "Good attempt! 📚 Keep reading current affairs.";
+    }
+
+    else {
+        message = "Keep practicing! 💪 You can improve your score.";
+    }
+
+
+    document.getElementById("resultText").innerHTML =
+        `You scored <strong>${score}/${quizData.length}</strong>.<br>${message}`;
+
+
+    const review =
+        document.getElementById("review");
+
+    review.innerHTML = "<h3>Answer Review</h3><br>";
+
+
+    quizData.forEach((q, index) => {
+
+        const item =
+            document.createElement("div");
+
+        item.className = "review-item";
+
+
+        const userAnswer =
+            selectedAnswers[index];
+
+
+        item.innerHTML = `
+            <strong>${index + 1}. ${q.question}</strong>
+
+            <span class="${
+                userAnswer === q.answer
+                ? "correct-text"
+                : "wrong-text"
+            }">
+
+            Your Answer:
+            ${
+                userAnswer === -1 || userAnswer === undefined
+                ? "Not Answered"
+                : q.options[userAnswer]
+            }
+
+            </span>
+
+            <br>
+
+            <span class="correct-text">
+            Correct Answer: ${q.options[q.answer]}
+            </span>
+        `;
+
+
+        review.appendChild(item);
+
+    });
+
+}
+
+
+/* =========================================
+   RESTART
+   ========================================= */
+
+function restartQuiz() {
+
+    document.getElementById("resultScreen").style.display =
+        "none";
+
+    document.getElementById("startScreen").style.display =
+        "block";
+
+}
+
+</script>
+
+</body>
+</html>
